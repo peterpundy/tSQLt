@@ -1,5 +1,5 @@
 # Use the specified image as the base
-FROM mcr.microsoft.com/devcontainers/base:bullseye
+FROM mcr.microsoft.com/devcontainers/base:bookworm
 
 # Set environment variables, if any
 # ENV MY_ENV_VAR=my_value
