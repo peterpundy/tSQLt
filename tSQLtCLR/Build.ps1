@@ -27,6 +27,18 @@ try{
     $keyPair = $rsa.ExportCspBlob($true)
     [System.IO.File]::WriteAllBytes($snkFilePath, $keyPair)
 
+    # C# Dev Kit injects project-data targets that require a .NET 10 MSBuild host.
+    # Command-line builds must use the repository's .NET SDK instead, so
+    # we remove the injected conflicting targets from the environment before building.
+    @(
+        "CustomAfterMicrosoftCommonTargets"
+        "CustomAfterMicrosoftCommonCrossTargetingTargets"
+        "EnableProjectDataOnBuild"
+        "EnableProjectDataInProjectFolder"
+    ) | ForEach-Object {
+        Remove-Item -Path "Env:$_" -ErrorAction SilentlyContinue
+    }
+
     & dotnet build /p:tSQLtOfficialSigningKey="$snkFilePath"
 }
 finally {
