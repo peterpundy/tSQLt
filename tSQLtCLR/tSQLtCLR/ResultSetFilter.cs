@@ -45,12 +45,57 @@ namespace tSQLtCLR
             }
         }
 
+        public void insertSelectedResultSetToTable(SqlInt32 resultsetNo, SqlString command, SqlString outputTableName)
+        {
+            validateResultSetNumber(resultsetNo);
+
+            SqlDataReader dataReader = testDatabaseFacade.executeCommand(command);
+
+            List<object[]> data = null;
+            int ResultsetCount = 0;
+            if (dataReader.FieldCount > 0)
+            {
+                do
+                {
+                    ResultsetCount++;
+                    if (ResultsetCount == resultsetNo)
+                    {
+                        data = getDataFromReader(dataReader);
+                        break;
+                    }
+                } while (dataReader.NextResult());
+            }
+            dataReader.Close();
+            
+            if (data != null)
+            {
+                testDatabaseFacade.insertData(outputTableName, data);
+            }
+            else if (ResultsetCount < resultsetNo)
+            {
+                throw new InvalidResultSetException(
+                    "Execution returned only " + ResultsetCount.ToString() 
+                    + " ResultSets. ResultSet [" + resultsetNo.ToString() + "] does not exist.");
+            }
+        }
+        
         private void validateResultSetNumber(SqlInt32 resultsetNo)
         {
             if (resultsetNo < 0 || resultsetNo.IsNull)
             {
                 throw new InvalidResultSetException("ResultSet index begins at 1. ResultSet index [" + resultsetNo.ToString() + "] is invalid.");
             }
+        }
+
+        private List<object[]> getDataFromReader(SqlDataReader dataReader)
+        {
+            List<object[]> rows = new List<Object[]>();
+            while (dataReader.Read()) {
+                object[] recordData = new object[dataReader.FieldCount];
+                dataReader.GetSqlValues(recordData);
+                rows.Add(recordData);
+            }
+            return rows;
         }
 
         private static void sendResultsetRecords(SqlDataReader dataReader)

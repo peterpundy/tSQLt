@@ -22,6 +22,12 @@ namespace tSQLtCLR
             filter.sendSelectedResultSetToSqlContext(resultSetNo, command);
         }
 
+        public static void ResultSetInsert(SqlInt32 resultSetNo, SqlString command, SqlString outputTableName)
+        {
+            ResultSetFilter filter = new ResultSetFilter(new TestDatabaseFacade());
+            filter.insertSelectedResultSetToTable(resultSetNo, command, outputTableName);
+        }
+
         public static void NewConnection(SqlString command)
         {
             CommandExecutor executor = new CommandExecutor();

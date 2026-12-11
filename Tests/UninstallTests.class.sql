@@ -151,6 +151,7 @@ BEGIN
   SAVE TRAN @TranName;
 
   DROP PROCEDURE tSQLt.ResultSetFilter;
+  DROP PROCEDURE tSQLt.ResultSetInsert;
   DROP PROCEDURE tSQLt.AssertResultSetsHaveSameMetaData;
   DROP PROCEDURE tSQLt.NewConnection;
   DROP PROCEDURE tSQLt.CaptureOutput;
