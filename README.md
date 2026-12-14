@@ -49,3 +49,5 @@ Run the **Test: Run tSQLt Unit Tests** task via the Command Palette:
 Terminal > Run Test Task
 ```
 
+TODO
+- Encountered an error writing CommitId.txt, line 93 of /workspaces/tSQLt-PMP/Build/tSQLt_Build.ps1 during build.  Error indicated path didn't exist.  Manual terminal examination showed that it did.  Ended up running this in container terminal to overcome `git config --global --add safe.directory /workspaces/tSQLt`
