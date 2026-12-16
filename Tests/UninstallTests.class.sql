@@ -150,6 +150,7 @@ BEGIN
   DECLARE @TranName CHAR(32); EXEC tSQLt.GetNewTranName @TranName OUT;
   SAVE TRAN @TranName;
 
+  DROP PROCEDURE tSQLt.ResultSetCapture;
   DROP PROCEDURE tSQLt.ResultSetFilter;
   DROP PROCEDURE tSQLt.ResultSetInsert;
   DROP PROCEDURE tSQLt.AssertResultSetsHaveSameMetaData;

@@ -13,6 +13,7 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 */
+IF OBJECT_ID('tSQLt.ResultSetCapture') IS NOT NULL DROP PROCEDURE tSQLt.ResultSetCapture;
 IF OBJECT_ID('tSQLt.ResultSetFilter') IS NOT NULL DROP PROCEDURE tSQLt.ResultSetFilter;
 IF OBJECT_ID('tSQLt.ResultSetInsert') IS NOT NULL DROP PROCEDURE tSQLt.ResultSetInsert;
 IF OBJECT_ID('tSQLt.AssertResultSetsHaveSameMetaData') IS NOT NULL DROP PROCEDURE tSQLt.AssertResultSetsHaveSameMetaData;
@@ -26,6 +27,11 @@ GO
 
 GO
 ---Build+
+GO
+
+CREATE PROCEDURE tSQLt.ResultSetCapture @OutputTables NVARCHAR(MAX), @Command NVARCHAR(MAX) 
+AS
+EXTERNAL NAME tSQLtCLR.[tSQLtCLR.StoredProcedures].ResultSetCapture;
 GO
 
 CREATE PROCEDURE tSQLt.ResultSetFilter @ResultsetNo INT, @Command NVARCHAR(MAX)

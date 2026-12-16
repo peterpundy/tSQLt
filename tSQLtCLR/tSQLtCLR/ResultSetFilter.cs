@@ -66,7 +66,7 @@ namespace tSQLtCLR
                 } while (dataReader.NextResult());
             }
             dataReader.Close();
-            
+
             if (data != null)
             {
                 testDatabaseFacade.insertData(outputTableName, data);
@@ -76,6 +76,76 @@ namespace tSQLtCLR
                 throw new InvalidResultSetException(
                     "Execution returned only " + ResultsetCount.ToString() 
                     + " ResultSets. ResultSet [" + resultsetNo.ToString() + "] does not exist.");
+            }
+        }
+        
+        public void insertMultipleResultSetsToTable(SqlString csvOutputTableList, SqlString command)
+        {
+            if (csvOutputTableList.IsNull)
+            {
+                throw new InvalidResultSetException("Output table list cannot be null.");
+            }
+
+            List<string> outputTableNames = new List<string>();
+
+            // build list of output table names from input CSV string
+            if (!string.IsNullOrWhiteSpace(csvOutputTableList.Value))
+            {
+                foreach (var s in csvOutputTableList.Value.Split(new[] { ',' }))
+                {
+                    string trimmed = s.Trim();
+
+                    if (string.IsNullOrEmpty(trimmed) || trimmed.ToUpperInvariant().Equals("NULL"))
+                        outputTableNames.Add(null);
+                    else
+                        outputTableNames.Add(trimmed);
+                }
+            }
+
+
+            // execute the code under test
+            SqlDataReader dataReader = testDatabaseFacade.executeCommand(command);
+
+            // read all results sets that have matching output table names into memory
+            List<List<object[]>> allResultSetData = new List<List<object[]>>();
+            int ResultsetCount = 0;
+            if (dataReader.FieldCount > 0)
+            {
+                do
+                {
+                    ResultsetCount++;
+                    
+                    if (ResultsetCount > outputTableNames.Count)
+                        break; // no more output tables
+
+                    if (string.IsNullOrWhiteSpace(outputTableNames[ResultsetCount - 1]))
+                        allResultSetData.Add(null);
+                    else
+                    {
+                        List<object[]> data = getDataFromReader(dataReader);
+                        allResultSetData.Add(data);
+                    }
+
+               } while (dataReader.NextResult());
+            }
+            dataReader.Close();
+
+            // insert the captured result sets into the specified output tables
+            ResultsetCount = 0;
+            foreach (var data in allResultSetData)
+            {
+                ResultsetCount++;
+                if (data != null)
+                {
+                    testDatabaseFacade.insertData(outputTableNames[ResultsetCount - 1], data);
+                }
+            }
+
+            if (outputTableNames.Count > 0 && ResultsetCount < outputTableNames.Count)
+            {
+                throw new InvalidResultSetException(
+                    "Execution returned only " + ResultsetCount.ToString() 
+                    + " ResultSets. " + outputTableNames.Count.ToString() + " tables supplied.");
             }
         }
         

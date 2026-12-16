@@ -16,6 +16,11 @@ namespace tSQLtCLR
             asserter.AssertResultSetsHaveSameMetaData(expectedCommand, actualCommand);
         }
 
+        public static void ResultSetCapture(SqlString outputTableNames, SqlString command)
+        {
+            ResultSetFilter filter = new ResultSetFilter(new TestDatabaseFacade());
+            filter.insertMultipleResultSetsToTable(outputTableNames, command);}
+
         public static void ResultSetFilter(SqlInt32 resultSetNo, SqlString command)
         {
             ResultSetFilter filter = new ResultSetFilter(new TestDatabaseFacade());
