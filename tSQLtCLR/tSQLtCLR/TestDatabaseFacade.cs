@@ -81,19 +81,25 @@ namespace tSQLtCLR
                 using (SqlCommand command = new SqlCommand())
                 {
                     command.Connection = connection;
-                    string commandText =  "INSERT INTO " + tableName.ToString() + " VALUES(";
+
+                    StringBuilder sql = new StringBuilder();
+
+                    sql.Append("INSERT INTO ");
+                    sql.Append(tableName.ToString());
+                    sql.Append(" VALUES(");
+
                     int index = 1;
                     foreach (object val in row) {
                         if (index > 1) {
-                            commandText += ",";
+                            sql.Append(',');
                         }
                         string paramName = "@p" + index.ToString();
-                        commandText += paramName;
+                        sql.Append(paramName);
                         command.Parameters.AddWithValue(paramName, row[index - 1]);
                         index += 1;
                     }
-                    commandText += ")";
-                    command.CommandText = commandText;
+                    sql.Append(")");
+                    command.CommandText = sql.ToString();
 
                     command.ExecuteNonQuery();
                 }
